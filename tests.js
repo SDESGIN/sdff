@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {makeCode,parseCode,validMessage,mediaError} from './utils.js';
+test('room code generation and parsing',()=>{const c=makeCode();assert.match(c,/^[0-9A-F]{32}$/);assert.notEqual(c,makeCode());assert.equal(parseCode(c.toLowerCase()),c);assert.equal(parseCode('https://example.netlify.app/#room='+c),c);assert.equal(parseCode('#room='+c),c);assert.equal(parseCode('abc'),null);assert.equal(parseCode(c+'!'),null)});test('chat validation',()=>{assert.equal(validMessage('  oi  '),'oi');assert.equal(validMessage('   '),null);assert.equal(validMessage({x:1}),null);assert.equal(validMessage('a'.repeat(700)).length,500)});test('media error',()=>{assert.match(mediaError({name:'NotAllowedError'}),/Permissão/)});
+
+import {audioConstraints,videoConstraints,defaults,clamp,presets} from './settings.js';
+test('studio microphone constraints',()=>{assert.equal(audioConstraints(defaults).sampleRate.ideal,48000);assert.equal(audioConstraints({...defaults,noise:false}).noiseSuppression,false);assert.equal(audioConstraints({...defaults,micDevice:'abc'}).deviceId.exact,'abc')});
+test('studio streaming presets',()=>{assert.equal(videoConstraints({...defaults,quality:'1440p60'},'screen').width.ideal,2560);assert.equal(videoConstraints({...defaults,quality:'1080p60'},'screen').frameRate.ideal,60);assert.equal(presets['720p30'].bitrate,2500000)});
+test('volume clamping',()=>{assert.equal(clamp(1.5,0,1),1);assert.equal(clamp(-10,0,100),0)});
